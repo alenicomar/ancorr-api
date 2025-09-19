@@ -8,7 +8,6 @@ app = Flask(__name__)
 CONFIG_FILE_PATH = '/ancorr/config/mappings.yaml'
 
 def load_mappings():
-    """Carga las definiciones de los endpoints desde el archivo YAML."""
     try:
         with open(CONFIG_FILE_PATH, 'r') as stream:
             return yaml.safe_load(stream).get('mappings', [])
@@ -28,14 +27,14 @@ db_config = {
 
 def transform_data(db_rows, column_names, column_mapping):
     result_list = []
-    api_to_db_map = {v: k for k, v in column_mapping.items()}
-
     for row in db_rows:
+        row_dict = dict(zip(column_names, row))
+
         result_dict = {}
-        for col_name, value in zip(column_names, row):
-            if col_name in api_to_db_map:
-                api_field_name = api_to_db_map[col_name]
-                result_dict[api_field_name] = value
+        for db_col, api_field in column_mapping.items():
+            if db_col in row_dict:
+                result_dict[api_field] = row_dict[db_col]
+
         result_list.append(result_dict)
 
     return result_list
