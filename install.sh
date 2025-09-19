@@ -38,9 +38,15 @@ echo "Environment variables:"
 minikube -p minikube docker-env
 
 echo "Building Ancorr API Docker image..."
-if docker build -t localhost:5000/ancorr-api:latest ./apps/ancorr-api; then
+if docker build -t localhost:5000/ancorr-api:v1 ./apps/ancorr-api; then
   echo "Docker image built."
 else
   echo "Docker image couldn't be built."
   exit 1
 if
+
+echo "Applying Ancorr API manifests..."
+kubectl apply -f ./apps/ancorr-api/deployment/
+echo "Ancorr API manifests applied:"
+kubectl get pods
+kubectl get pvc
