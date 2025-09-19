@@ -31,3 +31,16 @@ kubectl apply -f ./apps/legacy-db/deployment/
 echo "PostgreSQL manifests applied:"
 kubectl get pods
 kubectl get pvc
+
+echo "Setting Ancorr API environment variables..."
+eval "$(minikube -p minikube docker-env)"
+echo "Environment variables:"
+minikube -p minikube docker-env
+
+echo "Building Ancorr API Docker image..."
+if docker build -t localhost:5000/ancorr-api:latest ./apps/ancorr-api; then
+  echo "Docker image built."
+else
+  echo "Docker image couldn't be built."
+  exit 1
+if
