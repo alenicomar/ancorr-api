@@ -19,4 +19,4 @@ data:
     INSERT INTO othertable (name) VALUES ('Dato inicial de othertable');
 kind: ConfigMap
 metadata:
-  name: legacy-db
+  name: legacy-db-configmap

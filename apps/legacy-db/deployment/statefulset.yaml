@@ -45,7 +45,7 @@ spec:
       volumes:
         - name: legacy-db-init
           configMap:
-            name: legacy-db-init-script
+            name: legacy-db-configmap
   volumeClaimTemplates: 
   - metadata: 
       name: legacy-db-data
