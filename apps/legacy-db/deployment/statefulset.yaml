@@ -1,0 +1,51 @@
+apiVersion: apps/v1 
+kind: StatefulSet 
+metadata: 
+  name: legacy-db 
+spec: 
+  selector: 
+    matchLabels: 
+      app: legacy-db 
+  serviceName: "legacy-db" 
+  replicas: 1
+  minReadySeconds: 10 
+  template: 
+    metadata: 
+      labels: 
+        app: legacy-db 
+    spec: 
+      terminationGracePeriodSeconds: 10 
+      containers: 
+      - name: legacy-db 
+        image: postgres:latest 
+        env:
+          - name: POSTGRES_DB
+            valueFrom:
+              secretKeyRef:
+                name: legacy-db-secret
+                key: POSTGRES_DB 
+          - name: POSTGRES_USER
+            valueFrom:
+              secretKeyRef:
+                name: legacy-db-secret
+                key: POSTGRES_USER
+          - name: POSTGRES_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: legacy-db-secret
+                key: POSTGRES_PASSWORD
+        ports:
+        - containerPort: 5432 
+          name: legacy-db 
+        volumeMounts: 
+        - name: legacy-db 
+          mountPath: /var/lib/postgresql/data 
+  volumeClaimTemplates: 
+  - metadata: 
+      name: legacy-db
+    spec: 
+      accessModes: [ "ReadWrite" ] 
+      storageClassName: "standard" 
+      resources: 
+        requests: 
+          storage: 1Gi 

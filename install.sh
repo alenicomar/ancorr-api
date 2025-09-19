@@ -25,3 +25,10 @@ else
   echo "Could not install or configure minikube correctly :(."
   exit 2
 fi
+
+echo "Applying PostgreSQL manifests..."
+kubectl apply -f ./apps/legacy-db/deployment/statefulset.yaml
+kubectl apply -f ./apps/legacy-db/deployment/service.yaml
+echo "PostgreSQL manifests applied:"
+kubectl get pods
+kubectl get pvc
