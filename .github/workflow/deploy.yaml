@@ -1,0 +1,67 @@
+name: Deploy to Minikube
+
+on:
+  push:
+    branches: [ master ]
+
+jobs:
+  deploy-api:
+    runs-on: ubuntu-latest
+    if: "contains(join(github.event.commits.*.modified), 'apps/ancorr-api/')"
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      - name: Set up Minikube
+        uses: manusa/actions-setup-minikube@v2.9.0
+        with:
+          minikube version: 'v1.32.0'
+          kubernetes version: 'v1.28.3'
+          driver: docker
+
+      - name: Build and Push API Image
+        run: |
+          eval $(minikube -p minikube docker-env)
+          minikube addons enable registry
+          docker build -t localhost:5000/ancorr-api:${{ github.sha }} ./apps/ancorr-api
+          docker push localhost:5000/ancorr-api:${{ github.sha }}
+
+      - name: Update Image Tag in Deployment
+        run: |
+          sed -i 's|image: localhost:5000/ancorr-api:.*|image: localhost:5000/ancorr-api:${{ github.sha }}|' ./apps/ancorr-api/deployment/deployment.yaml
+
+      - name: Apply API Manifests
+        run: |
+          kubectl apply -k ./apps/ancorr-api/deployment/
+
+  rollout-api-config:
+    runs-on: ubuntu-latest
+    if: "contains(join(github.event.commits.*.modified), 'apps/ancorr-api/deployment/query-mapping.yaml')"
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      - name: Set up Minikube
+        uses: manusa/actions-setup-minikube@v2.9.0
+
+      - name: Apply ConfigMap and Restart
+        run: |
+          kubectl apply -k ./apps/ancorr-api/deployment/
+          kubectl rollout restart deployment ancorr-api-deployment
+
+  deploy-db:
+    runs-on: ubuntu-latest
+    if: "contains(join(github.event.commits.*.modified), 'apps/legacy-db/deployment/')"
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      - name: Set up Minikube
+        uses: manusa/actions-setup-minikube@v2.9.0
+
+      - name: Apply DB Manifests
+        run: |
+          kubectl apply -f ./apps/legacy-db/deployment/
