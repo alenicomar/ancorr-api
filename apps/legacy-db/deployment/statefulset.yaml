@@ -50,7 +50,7 @@ spec:
   - metadata: 
       name: legacy-db-data
     spec: 
-      accessModes: [ "ReadWrite" ] 
+      accessModes: [ "ReadWriteOnce" ] 
       storageClassName: "standard" 
       resources: 
         requests: 

@@ -27,8 +27,7 @@ else
 fi
 
 echo "Applying PostgreSQL manifests..."
-kubectl apply -f ./apps/legacy-db/deployment/statefulset.yaml
-kubectl apply -f ./apps/legacy-db/deployment/service.yaml
+kubectl apply -f ./apps/legacy-db/deployment/
 echo "PostgreSQL manifests applied:"
 kubectl get pods
 kubectl get pvc
