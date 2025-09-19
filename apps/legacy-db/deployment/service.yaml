@@ -4,7 +4,7 @@ metadata:
   name: legacy-db 
 spec: 
   selector: 
-    app: legacy-db # 1
+    app: legacy-db
   ports: 
     - protocol: TCP 
       port: 5432 
